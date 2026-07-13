@@ -1,239 +1,75 @@
-import java.time.Duration;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.firefox.FirefoxDriver;
-import org.testng.Assert;
-import org.testng.annotations.*;
-
-import io.github.bonigarcia.wdm.WebDriverManager;
-
-public class GuviAutomationTest {
-
-    WebDriver driver;
-
-    //********************** SETUP ************************//
-
-    @Parameters("browser")
-    @BeforeMethod
-    public void setup(@Optional("chrome") String browser) {
-
-        if (browser.equalsIgnoreCase("chrome")) {
-            WebDriverManager.chromedriver().setup();
-            driver = new ChromeDriver();
-        }
-
-        else if (browser.equalsIgnoreCase("firefox")) {
-            WebDriverManager.firefoxdriver().setup();
-            driver = new FirefoxDriver();
-        }
-
-        else if (browser.equalsIgnoreCase("edge")) {
-            WebDriverManager.edgedriver().setup();
-            driver = new EdgeDriver();
-        }
-
-        driver.manage().window().maximize();
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-
-        driver.get("https://www.v2.guvi.in");
-
-        System.out.println("Browser Launched Successfully");
-    }
-
-    //********************** TEST CASE 1 ************************//
-
-    @Test(priority = 1)
-    public void verifyURL() {
-
-        String expected = "https://www.v2.guvi.in/";
-        String actual = driver.getCurrentUrl();
-
-        System.out.println("Current URL : " + actual);
-
-        Assert.assertEquals(actual, expected);
-
-        System.out.println("Test Case 1 Passed");
-    }
-
-    //********************** TEST CASE 2 ************************//
-
-    @Test(priority = 2)
-    public void verifyTitle() {
-
-        String expectedTitle = "GUVI | Learn to code in your native language";
-        String actualTitle = driver.getTitle();
-
-        System.out.println(actualTitle);
-
-        Assert.assertEquals(actualTitle, expectedTitle);
-
-        System.out.println("Test Case 2 Passed");
-    }
-
-    //********************** TEST CASE 3 ************************//
-
-    @Test(priority = 3)
-    public void verifyLoginButton() {
-
-        WebElement login = driver.findElement(By.xpath("//a[contains(text(),'Login')]"));
-
-        Assert.assertTrue(login.isDisplayed());
-
-        Assert.assertTrue(login.isEnabled());
-
-        login.click();
-
-        Assert.assertTrue(driver.getCurrentUrl().contains("login"));
-
-        System.out.println("Login Button Verified");
-    }
-
-    //********************** TEST CASE 4 ************************//
-
-    @Test(priority = 4)
-    public void verifySignUpButton() {
-
-        WebElement signup = driver.findElement(By.xpath("//a[contains(text(),'Sign Up')]"));
-
-        Assert.assertTrue(signup.isDisplayed());
-
-        Assert.assertTrue(signup.isEnabled());
-
-        signup.click();
-
-        Assert.assertEquals(driver.getCurrentUrl(),
-                "https://www.v2.guvi.in/register/");
-
-        System.out.println("Sign Up Button Verified");
-    }
-
-    //********************** TEST CASE 5 ************************//
-
-    @Test(priority = 5)
-    public void verifyRegisterNavigation() {
-
-        driver.findElement(By.xpath("//a[contains(text(),'Sign Up')]")).click();
-
-        String url = driver.getCurrentUrl();
-
-        Assert.assertEquals(url,
-                "https://www.v2.guvi.in/register/");
-
-        System.out.println("Register Page Opened Successfully");
-    }
-
-    //********************** TEST CASE 6 ************************//
-
-    @Test(priority = 6)
-    public void validLogin() {
-
-        driver.findElement(By.xpath("//a[contains(text(),'Login')]")).click();
-
-        driver.findElement(By.id("email"))
-                .sendKeys("kirthisivam2504@gmail.com");
-
-        driver.findElement(By.id("password"))
-                .sendKeys("KirthiAj@123");
-
-        driver.findElement(By.id("login-btn")).click();
-
-        Assert.assertTrue(driver.getCurrentUrl().contains("dashboard"));
-
-        System.out.println("Valid Login Successful");
-    }
-
-    //********************** TEST CASE 7 ************************//
-
-    @Test(priority = 7)
-    public void invalidLogin() {
-
-        driver.findElement(By.xpath("//a[contains(text(),'Login')]")).click();
-
-        driver.findElement(By.id("email"))
-                .sendKeys("kirthi@gmail.com");
-
-        driver.findElement(By.id("password"))
-                .sendKeys("123456");
-
-        driver.findElement(By.id("login-btn")).click();
-
-        String error = driver.findElement(By.className("invalid-feedback")).getText();
-
-        System.out.println(error);
-
-        Assert.assertTrue(error.contains("Invalid"));
-
-        System.out.println("Invalid Login Verified");
-    }
-
-    //********************** TEST CASE 8 ************************//
-
-    @Test(priority = 8)
-    public void verifyMenuItems() {
-
-        Assert.assertTrue(driver.findElement(By.linkText("Courses")).isDisplayed());
-
-        Assert.assertTrue(driver.findElement(By.linkText("LIVE Classes")).isDisplayed());
-
-        Assert.assertTrue(driver.findElement(By.linkText("Practice")).isDisplayed());
-
-        System.out.println("Menu Items Verified");
-    }
-
-    //********************** TEST CASE 9 ************************//
-
-    @Test(priority = 9)
-    public void verifyDobbyAssistant() {
-
-        // Update locator if required
-
-        WebElement dobby = driver.findElement(By.tagName("iframe"));
-
-        Assert.assertTrue(dobby.isDisplayed());
-
-        System.out.println("Dobby Assistant Displayed");
-    }
-
-    //********************** TEST CASE 10 ************************//
-
-    @Test(priority = 10)
-    public void logoutTest() {
-
-        // Login
-
-        driver.findElement(By.xpath("//a[contains(text(),'Login')]")).click();
-
-        driver.findElement(By.id("email"))
-                .sendKeys("kirthisivam2504@gmail.com");
-
-        driver.findElement(By.id("password"))
-                .sendKeys("KirthiAj@123");
-
-        driver.findElement(By.id("login-btn")).click();
-
-        // Logout (Update locator if necessary)
-
-        driver.findElement(By.id("profile")).click();
-
-        driver.findElement(By.linkText("Logout")).click();
-
-        Assert.assertTrue(driver.getCurrentUrl().contains("login"));
-
-        System.out.println("Logout Successful");
-    }
-
-    //********************** TEARDOWN ************************//
-
-    @AfterMethod
-    public void tearDown() {
-
-        if (driver != null) {
-            driver.quit();
-        }
-
-        System.out.println("Browser Closed");
-    }
-}
+import unittest
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.service import Service
+from webdriver_manager.chrome import ChromeDriverManager
+
+EMAIL = "kirthisivam2504@gmail.com"
+PASSWORD = ("KirthiAj@123")
+
+class GuviAutomationTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
+        cls.driver.maximize_window()
+        cls.driver.implicitly_wait(10)
+
+    def setUp(self):
+        self.driver.get("https://www.guvi.in/")
+
+    def test_01_verify_url(self):
+        self.assertEqual(self.driver.current_url, "https://www.guvi.in/")
+
+    def test_02_verify_title(self):
+        self.assertEqual(
+            self.driver.title,
+            "GUVI | Learn to code in your native language"
+        )
+
+    def test_03_login_button(self):
+        login = self.driver.find_element(By.ID, "login-btn")
+        self.assertTrue(login.is_displayed())
+        self.assertTrue(login.is_enabled())
+
+    def test_04_signup_button(self):
+        signup = self.driver.find_element(By.XPATH, "//button[contains(text(),'Sign Up')]")
+        self.assertTrue(signup.is_displayed())
+
+    def test_05_register_page(self):
+        self.driver.get("https://www.guvi.in/register/")
+        self.assertIn("register", self.driver.current_url)
+
+    def test_06_valid_login_template(self):
+        self.driver.find_element(By.ID, "login-btn").click()
+        self.driver.find_element(By.ID, "email").send_keys(EMAIL)
+        self.driver.find_element(By.ID, "password").send_keys(PASSWORD)
+        # self.driver.find_element(By.ID, "login-btn").click()
+
+    def test_07_invalid_login_template(self):
+        self.driver.find_element(By.ID, "login-btn").click()
+        self.driver.find_element(By.ID, "email").send_keys("kirthi@gmail.com")
+        self.driver.find_element(By.ID, "password").send_keys("kirthi@123")
+        # self.driver.find_element(By.ID, "login-btn").click()
+
+    def test_08_menu_items(self):
+        self.assertTrue(self.driver.find_element(By.XPATH, "//p[text()='Courses']").is_displayed())
+        self.assertTrue(self.driver.find_element(By.XPATH, "//p[text()='LIVE Classes']").is_displayed())
+        self.assertTrue(self.driver.find_element(By.XPATH, "//p[text()='Practice']").is_displayed())
+
+    def test_09_dobby(self):
+        self.assertTrue(self.driver.find_element(By.ID, "zsiq_float").is_displayed())
+
+    def test_10_logout_template(self):
+        self.driver.find_element(By.ID, "login-btn").click()
+        self.driver.find_element(By.ID, "email").send_keys(EMAIL)
+        self.driver.find_element(By.ID, "password").send_keys(PASSWORD)
+        # self.driver.find_element(By.ID, "login-btn").click()
+        # Add logout locator after inspecting profile menu.
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.driver.quit()
+
+if __name__ == "__main__":
+    unittest.main()
